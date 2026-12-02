@@ -1,0 +1,30 @@
+{#
+    A log entry (1.11.0), the page a log's QR code opens, often in a vehicle
+    on a phone. The fields full width, one big Submit.
+
+    THE ADDRESS DOES NOT CHANGE: printed codes encode the logger link.
+
+    message, form and action_button are markup built by rout_logger().
+#}
+<div class="am-phone">
+    <header class="am-phone-head">
+        <div>
+            <p class="am-phone-kicker">{{ subtitle|e }}</p>
+            <h1 class="am-phone-title">{{ title|e }}</h1>
+        </div>
+    </header>
+    <div class="am-phone-body">
+        {% if message %}<div class="am-phone-message">{{ message|raw }}</div>{% endif %}
+        {% if form %}
+        <form method="post" id="logger" class="am-phone-form">
+            {{ csrf_field }}
+            {{ form|raw }}
+        {% endif %}
+            <div class="am-phone-actions">
+                {{ action_button|raw }}
+            </div>
+        {% if form %}
+        </form>
+        {% endif %}
+    </div>
+</div>

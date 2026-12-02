@@ -1,0 +1,27 @@
+{#
+    Add or edit a section (1.11.0): in the site's standard modal. It submits
+    through modal.js (es_ajax_submit) and its reply — the setup page's
+    sections — replaces #am-setup-sections, which closes this modal.
+    #am-field-created is where a field made in the stacked "Create field"
+    modal reports back.
+#}
+<form method="post" action="" id="form_builder_form" data-targetdiv="#am-setup-sections" class="es_ajax_submit am-builder">
+    {{ csrf_field }}
+    <input type="hidden" name="action" value="ajax">
+    <input type="hidden" name="useclass" value="estuaries_modules\AssetManager">
+    <input type="hidden" name="usemethod" value="ajax_form_builder_save">
+    <input type="hidden" name="asset_types_id" value="{{ asset_types_id }}">
+    <input type="hidden" name="asset_field_groups_id" value="{{ asset_field_groups_id }}">
+    <h2 class="am-builder-title">{% if asset_field_groups_id %}Edit a section{% else %}Add a section{% endif %}</h2>
+    <div class="am-builder-field">{{ title|raw }}</div>
+    <div class="am-builder-field">
+        <div id="field_select">{{ selectbox|raw }}</div>
+        <div id="formfields" class="am-builder-list">{{ asset_type_field_ids|raw }}</div>
+    </div>
+    <div class="am-builder-field am-builder-kind">{{ data_type|raw }}</div>
+    <div id="am-field-created" hidden></div>
+    <footer class="am-builder-foot">
+        <button class="btn btn-primary" type="submit">Save section</button>
+        <button class="btn btn-outline-secondary" type="button" data-dismiss="modal">Cancel</button>
+    </footer>
+</form>

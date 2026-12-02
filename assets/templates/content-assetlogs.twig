@@ -1,0 +1,27 @@
+{# individual asset type view #}
+{% if asset.title %}
+<div class="row">
+    <div class="col-12">
+        <h1>{{ asset.title }} Logs</h1>
+    </div>
+</div>
+
+    {% if logs_list %}
+        {% for log in logs_list %}
+            <article class="row">
+                <h4 class="col-3">{{ log.title }} ({{ log.entry_count }} entries)</h4>
+                <div class="col-5"></div>
+                <div class="col-4" style="text-align: right"><a href="{{ log.viewlink }}" class="btn btn-default">View Log</a> <a href="{{ log.logger_link }}" target="_blank" class="btn btn-primary">Create Log Entry</a> {{ log.QRlink|raw }}</div>
+            </article>
+        {% endfor %}
+    {% else %}
+        {# 1.13.2: the search box sits OUTSIDE the target, which every live update replaces #}
+        <section class="es_list am-log-view" aria-label="{{ asset.title }} log">
+            <div class="am-search">{{ log_search|raw }}</div>
+            <div id="{{ log_target }}">
+                {{ log_table|raw }}
+            </div>
+        </section>
+    {% endif %}
+
+{% endif %}

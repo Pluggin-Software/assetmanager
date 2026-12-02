@@ -1,0 +1,70 @@
+{#
+    A type's sections and their fields (1.11.0): a FRAGMENT, rendered on the
+    page and as the reply to every move, removal, addition and pin, which
+    replace #am-setup-sections.
+
+    Autoescaped (the module's config.php); the |e kept from when it was not.
+#}
+{% macro act(useclass, method, extra, label, icon, title) %}
+    <button type="button" class="am-icon-btn html_element_post onclick" data-action="ajax" data-useclass="{{ useclass|e('html_attr') }}" data-usemethod="{{ method }}" data-targetdiv="#am-setup-sections"{% for k, v in extra %} data-{{ k }}="{{ v|e('html_attr') }}"{% endfor %} title="{{ title|e('html_attr') }}" aria-label="{{ title|e('html_attr') }}"><i class="fa-solid {{ icon }}" aria-hidden="true"></i>{% if label %} {{ label|e }}{% endif %}</button>
+{% endmacro %}
+{% import _self as m %}
+
+{% for s in sections %}
+    <section class="am-card am-section">
+        <header class="am-card-head">
+            <h3 class="am-card-title">{{ s.title|e }} <span class="am-kind {{ s.details ? 'am-kind-details' : 'am-kind-log' }}">{{ s.details ? 'Details' : 'Log' }}</span></h3>
+            <button type="button" class="am-card-link es_ajax_modal" data-action="ajax" data-useclass="{{ useclass|e('html_attr') }}" data-usemethod="ajax_field_groups_form" data-asset_field_groups_id="{{ s.id }}" data-asset_types_id="{{ type_id|e('html_attr') }}"><i class="fa-solid fa-pen" aria-hidden="true"></i> Rename or add fields</button>
+        </header>
+        {% if s.fields %}
+            <ul class="am-fields">
+                {% for f in s.fields %}
+                    <li class="am-field">
+                        <span class="am-field-main">
+                            <span class="am-field-label">{{ f.label|e }}</span>
+                            <span class="am-field-kind">{{ f.kind|e }}{% if f.answers %} · {{ f.answers }} answer{{ f.answers == 1 ? '' : 's' }}{% endif %}{% if f.also_in %} · also in {{ f.also_in|join(', ')|e }}{% endif %}</span>
+                        </span>
+                        <span class="am-field-acts">
+                            {% if s.details %}
+                                {% if f.key %}
+                                    {{ m.act(useclass, 'ajax_field_key_detail', {'asset_field_id': f.id, 'pin': 0}, 'Key detail', 'fa-thumbtack', 'Stop showing ' ~ f.label ~ ' in the list') }}
+                                {% else %}
+                                    {{ m.act(useclass, 'ajax_field_key_detail', {'asset_field_id': f.id, 'pin': 1}, '', 'fa-thumbtack am-unpinned', 'Show ' ~ f.label ~ ' in the list') }}
+                                {% endif %}
+                            {% endif %}
+                            {% if not f.first %}{{ m.act(useclass, 'ajax_section_field_move', {'asset_field_groups_id': s.id, 'asset_field_id': f.id, 'direction': 'up'}, '', 'fa-arrow-up', 'Move ' ~ f.label ~ ' up') }}{% endif %}
+                            {% if not f.last %}{{ m.act(useclass, 'ajax_section_field_move', {'asset_field_groups_id': s.id, 'asset_field_id': f.id, 'direction': 'down'}, '', 'fa-arrow-down', 'Move ' ~ f.label ~ ' down') }}{% endif %}
+                            <button type="button" class="am-icon-btn am-icon-danger html_element_post onclick" data-action="ajax" data-useclass="{{ useclass|e('html_attr') }}" data-usemethod="ajax_section_field_remove" data-asset_field_groups_id="{{ s.id }}" data-asset_field_id="{{ f.id }}" data-targetdiv="#am-setup-sections" data-confirm="Take {{ f.label|e('html_attr') }} out of {{ s.title|e('html_attr') }}? Answers already given are kept; they stop showing here." title="Take {{ f.label|e('html_attr') }} out of this section" aria-label="Take {{ f.label|e('html_attr') }} out of this section"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="am-empty">No fields yet. Use <em>Rename or add fields</em>.</p>
+        {% endif %}
+    </section>
+{% else %}
+    <p class="am-empty am-card">No sections yet.</p>
+{% endfor %}
+
+{% if orphans %}
+    <section class="am-card am-section am-orphans">
+        <header class="am-card-head"><h3 class="am-card-title">Fields in no section</h3></header>
+        <p class="am-setup-note">These are on no form and show nowhere. Put one back into a section, or leave it out.</p>
+        <ul class="am-fields">
+            {% for f in orphans %}
+                <li class="am-field">
+                    <span class="am-field-main">
+                        <span class="am-field-label">{{ f.label|e }}</span>
+                        <span class="am-field-kind">{{ f.kind|e }}{% if f.answers %} · {{ f.answers }} answer{{ f.answers == 1 ? '' : 's' }} kept{% endif %}</span>
+                    </span>
+                    <span class="am-field-acts">
+                        {% for s in sections %}
+                            {{ m.act(useclass, 'ajax_section_field_add', {'asset_field_groups_id': s.id, 'asset_field_id': f.id}, 'To ' ~ s.title, 'fa-plus', 'Put ' ~ f.label ~ ' into ' ~ s.title) }}
+                        {% endfor %}
+                    </span>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}

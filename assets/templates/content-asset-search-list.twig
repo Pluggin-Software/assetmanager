@@ -1,0 +1,11 @@
+<header class="row">
+    <div class="col">
+        <input type="text" class="form form-control html_element_post onkeyup" placeholder="Search Assets" data-targetdiv="#asset_list{{ search.is_active }}" data-form_url="{{ search.url }}" data-useclass="{{ search.useclass }}" data-usemethod="{{ search.usemethod }}" data-asset_types_id="{{ search.asset_types_id }}" data-is_active="{{ search.is_active }}" value="">
+    </div>
+    <div class="col">
+        {{ export_button|raw }}
+    </div>
+</header>
+<div id="asset_list{{ search.is_active }}">
+    {{ assets|raw }}
+</div>

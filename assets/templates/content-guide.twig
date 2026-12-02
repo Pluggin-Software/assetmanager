@@ -1,0 +1,17 @@
+{#
+    How to use (1.11.1): the user guide on screen, a tab per role, showing the
+    tabs this person's roles cover. The welcome email sends the same partials
+    joined. guide_html is built by AssetManager::guide_parts_html().
+#}
+<article class="am-card am-guide-card">
+    {% if tabs %}
+        <nav class="am-guide-tabs" aria-label="Guide for">
+            {% for t in tabs %}
+                <a class="am-guide-tab{% if t.on %} is-on" aria-current="page{% endif %}" href="{{ t.url|e('html_attr') }}">{{ t.label|e }}</a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+    <div class="am-guide">
+        {{ guide_html|raw }}
+    </div>
+</article>

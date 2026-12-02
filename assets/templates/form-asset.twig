@@ -1,0 +1,47 @@
+{# individual asset type view #}
+<div style="font-weight: bold; margin-bottom: 20px; padding-bottom: 10px; border-bottom: thin dashed #CCCCCC; text-align: right"><a class="btn btn-default" onclick="history.back()"><- Go Back</a> </div>
+<h2 style="text-transform: capitalize;">{{ action }} Asset {{ headertitle|raw }}</h2>
+<form action="{{ saveurl }}" method="post" id="asset_form">
+    {{ csrf_field }}
+    <input type="hidden" name="useclass" value="estuaries_modules\AssetManager">
+    <input type="hidden" name="usemethod" value="save_asset">
+    {{ asset.assets_id|raw }}
+    {{ asset.asset_types_id|raw }}
+    {{ asset.Bluesheets_id|raw }}
+    {{ asset.user_id|raw }}
+    {{ asset.asset_location|raw }}
+    {{ asset.date_ordered|raw }}
+    {{ asset.is_active|raw }}
+    {{ asset.title|raw }}
+    {{ asset.description|raw }}
+    {{ asset.mdsg_accounts_id|raw }}
+    {{ asset.image|raw }}
+    {{ asset.can_checkout|raw }}
+    <div id="checkout_form" class="form-group" style="padding: 20px; background-color: #ebebeb; margin-top: -10px;">
+        {{ asset.requires_auth|raw }}
+    </div>
+    {{ extraforms|raw }}
+<div style="margin-top:20px; clear: both">
+    <button type="submit" class="btn btn-primary">Submit</button>
+    <button type="reset" class="btn btn-info">Reset Form</button>
+    <button type="button" class="btn btn-default" onclick="history.back()">Cancel</button>
+</div>
+<script>
+    $(document).ready(function () {
+        checkBox = document.getElementById('can_checkout');
+        if(checkBox.checked) {
+            document.getElementById('checkout_form').style.display="block"
+        } else {
+            document.getElementById('checkout_form').style.display="none"
+        }
+
+        checkBox = document.getElementById('can_checkout').addEventListener('click', event => {
+            if(event.target.checked) {
+                document.getElementById('checkout_form').style.display="block";
+            } else {
+                document.getElementById('checkout_form').style.display="none"
+            }
+        });
+    });
+</script>
+</form>

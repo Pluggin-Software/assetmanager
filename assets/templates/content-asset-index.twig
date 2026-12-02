@@ -1,0 +1,39 @@
+{#
+    All assets (1.11.0): the search, the type and status chips, and the list.
+    The search box sits OUTSIDE the target div, which every live update empties
+    and replaces. Chips are links: the filter is in the address, so a filtered
+    list can be bookmarked and the old /type/{id} pages open it.
+
+    Autoescaped (the module's config.php); the |e kept from when it was not. search and list_html are markup built in
+    PHP (ListView, and content-asset-list.twig).
+#}
+<section class="am-card es_list">
+    {% if type_info %}
+        <header class="am-type-head">
+            <div>
+                <h2 class="am-type-title">{{ type_info.title|e }}</h2>
+                {% if type_info.description %}<p class="am-type-desc">{{ type_info.description|e }}</p>{% endif %}
+                {% if type_info.manager %}<p class="am-type-desc">Managed by {{ type_info.manager|raw }}</p>{% endif %}
+            </div>
+            <div class="am-type-actions">
+                {% if type_info.checkout %}<a class="btn btn-outline-secondary btn-sm" href="{{ type_info.checkout|e('html_attr') }}">Book one</a>{% endif %}
+                {% if type_info.setup %}<a class="btn btn-outline-secondary btn-sm" href="{{ type_info.setup|e('html_attr') }}"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Set up</a>{% endif %}
+                {% if type_info.add %}<a class="btn btn-primary btn-sm" href="{{ type_info.add|e('html_attr') }}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add</a>{% endif %}
+            </div>
+        </header>
+    {% endif %}
+    <div class="am-search">{{ search|raw }}</div>
+    <nav class="am-chips" aria-label="Filter by type">
+        {% for c in type_chips %}
+            <a class="am-chip{% if c.on %} is-on" aria-current="true{% endif %}" href="{{ c.url|e('html_attr') }}">{% if c.icon %}<i class="{{ c.icon|e('html_attr') }}" aria-hidden="true"></i> {% endif %}{{ c.label|e }}{% if c.n is not null %} <b>{{ c.n }}</b>{% endif %}</a>
+        {% endfor %}
+    </nav>
+    <nav class="am-chips am-chips-status" aria-label="Filter by status">
+        {% for c in status_chips %}
+            <a class="am-chip{% if c.on %} is-on" aria-current="true{% endif %}" href="{{ c.url|e('html_attr') }}">{{ c.label|e }}{% if c.n is not null %} <b>{{ c.n }}</b>{% endif %}</a>
+        {% endfor %}
+    </nav>
+    <div id="{{ target|e('html_attr') }}">
+        {{ list_html|raw }}
+    </div>
+</section>

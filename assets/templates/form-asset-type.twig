@@ -1,0 +1,66 @@
+{# individual asset type view #}
+<div style="font-weight: bold; margin-bottom: 20px; padding-bottom: 10px; border-bottom: thin dashed #CCCCCC; text-align: right"><a class="btn btn-default" onclick="history.back()"><- Go Back</a> </div>
+<h2 style="text-transform: capitalize;">{{ action }} Asset Type</h2>
+    {{ asset_type.title|raw }}
+    {{ asset_type.description|raw }}
+    {{ asset_type.fa_icon|raw }}
+    {{ asset_type.user_id|raw }}
+    {{ asset_type.asset_locations|raw }}
+    {% if lockers %}
+    {{ asset_type.locker_integration|raw }}
+    <div id="locker_form" class="form-group" style="padding: 20px; background-color: #ebebeb; margin-top: -10px;">
+        {% if asset_type.locker_integration > 0 %}
+        <div id="locker_form_container" class="html_element_post onload" data-targetdiv="#locker_form_container" data-useclass="estuaries_modules\CheckoutLockers" data-usemethod="ajax_lockers_admin" data-owner_id="asset_type_{{ asset_type.asset_types_id }}"></div>
+        {% endif %}
+    </div>
+    {% endif %}
+    {{ asset_type.can_checkout|raw }}
+    <div id="checkout_form" class="form-group" style="padding: 20px; background-color: #ebebeb; margin-top: -10px;">
+        {{ asset_type.alt_checkout_form|raw }}
+        <label class="form-group">Which roles are permitted to check out Assets this Asset Type?
+            {{ asset_type.checkout_roles|raw }}</label>
+    </div>
+    <label class="form-group">What roles do you want to see and log to Assets in this Asset Type?
+    {{ asset_type.restricted_to_roles|raw }}</label>
+
+<script>
+    $(document).ready(function () {
+        checkBox = document.getElementById('can_checkout');
+        if(checkBox.checked) {
+            document.getElementById('checkout_form').style.display="block"
+        } else {
+            document.getElementById('checkout_form').style.display="none"
+        }
+
+        checkBox = document.getElementById('can_checkout').addEventListener('click', event => {
+            if(event.target.checked) {
+                document.getElementById('checkout_form').style.display="block";
+            } else {
+                document.getElementById('checkout_form').style.display="none"
+            }
+        });
+
+        /*
+        * Locker Integration Form
+        * */
+        if (document.getElementById('locker_integration')) {
+            lockBox = document.getElementById('locker_integration');
+            if(lockBox.checked) {
+                document.getElementById('locker_form').style.display="block"
+            } else {
+                document.getElementById('locker_form').style.display="none"
+            }
+        }
+
+        if (document.getElementById('locker_integration')) {
+            lockBox = document.getElementById('locker_integration').addEventListener('click', event => {
+                if(event.target.checked) {
+                    document.getElementById('locker_form').style.display="block";
+
+                } else {
+                    document.getElementById('locker_form').style.display="none"
+                }
+            });
+        }
+    });
+</script>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang=\"en\">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- css -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ core.website_protocol }}{{ core.website_domain }}{{ core.app_css_folder }}/dropzoneJS.css">
+    <link rel="stylesheet" href="{{ core.website_protocol }}{{ core.website_domain }}{{ core.app_css_folder }}/general.css">
+    <link rel="stylesheet" href="{{ core.website_protocol }}{{ core.website_domain }}/core/templates/default/assets/css/styles.css">
+    <link rel="stylesheet" href="{{ core.website_protocol }}{{ core.website_domain }}{{ core.app_css_folder }}/select2.css">
+    <link rel="stylesheet" href="{{ core.website_protocol }}{{ core.website_domain }}/core/templates/default/assets/css/styles.css">
+    <link rel="stylesheet" href="{{ core.website_protocol }}{{ core.website_domain }}{{ module_folder }}/assets/css/styles.css?css=12345">
+    <link rel="stylesheet" href="https://kit.fontawesome.com/15329f5550.css" crossorigin="anonymous">
+
+    <!-- js -->
+    <script type="text/javascript" src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script type="text/javascript" src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+    <script type="text/javascript" src="{{ core.website_protocol }}{{ core.website_domain }}../../../../core/assets/js/core_js.js"></script>
+    <script type="text/javascript" src="{{ core.website_protocol }}{{ core.website_domain }}{{ core.app_js_folder }}/dropzone.js"></script>
+    <script type="text/javascript" src="{{ core.website_protocol }}{{ core.website_domain }}{{ core.app_js_folder }}/javascript.js"></script>
+    <script type="text/javascript" src="{{ core.website_protocol }}{{ core.website_domain }}{{ core.app_js_folder }}/select2.full.js"></script>
+    <script type="text/javascript" src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://kit.fontawesome.com/15329f5550.css" crossorigin="anonymous">
+
+    <style>
+        body.denied {
+
+        }
+    </style>
+</head>
+<body class="intranet email">
+<div class="container no-padding">
+    <div class="checkout email">
+        <header class="checkout">
+            <div class="row">
+                <h1 class="col-xs-12 col-sm-12 col-md-10">
+                    <i class="{{ fa_icon }}"></i> {{ site_name }} {{ asset_type_title }} Asset Checkout
+                </h1>
+                <div class="col-xs-12 col-sm-12 col-md-2">
+                </div>
+            </div>
+        </header>
+        <div class="alert alert-success" style="margin: 10px">
+            {% if out %}
+                <h2><i class="fa fa-sign-out-alt"></i> {{ user_first }} {{ user_last }} has successfully checked out {{ asset_title }}</h2>
+            {% else %}
+                <h2><i class="fa fa-sign-in-alt"></i> {{ user_first }} {{ user_last }} has successfully checked in {{ asset_title }}</h2>
+                <p>Make sure it was returned to {{ asset_location }}</p>
+            {% endif %}
+        </div>
+        <div class="col-xs-12 col-sm-12" style="padding: 20px">
+            {% if image %}
+                <img src="{{ image }}" style="max-width: 40%;float: right;margin: 0 0 10px 10px">
+            {% endif %}
+            <h3>{{ asset_title }}</h3>
+            <p style="font-weight: bold">{{ from_date }}</p>
+            <p>for {{ user_link|raw }}</p>
+        </div>
+    </div>
+    <div style="clear: both"></div>
+</div>
+<footer style="text-align: center; padding: 20px;background-color: transparent">
+    You are getting this message because you are signed up with {{ site_name }}'s Checkout System.
+</footer>
+</body>
+</html>

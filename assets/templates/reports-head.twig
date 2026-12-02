@@ -1,0 +1,61 @@
+{#
+    Reports (1.12.0): the sub-tabs and the filter bar every tab opens with,
+    rendered by AssetManager::reports_view() and printed |raw by each tab.
+    The filters are a method="get" form with a Show button (choosing an
+    option does not reload the page), so a view is an address to bookmark or
+    send, and it carries no csrf_field.
+#}
+<nav class="am-rep-tabs" aria-label="Reports">
+    {% for t in tabs %}
+        <a class="am-rep-tab{% if t.current %} is-current{% endif %}" href="{{ t.href }}"{% if t.current %} aria-current="page"{% endif %}>{{ t.label }}</a>
+    {% endfor %}
+</nav>
+<form method="get" class="am-rep-filters" aria-label="Which assets">
+    {% if years is defined %}
+        <label class="am-rep-field">
+            <span>Fiscal year</span>
+            <select name="fy">
+                {% for y in years %}
+                    <option value="{{ y }}"{% if y == f.fy %} selected{% endif %}>FY{{ y }} (Jul {{ y - 1 }} – Jun {{ y }})</option>
+                {% endfor %}
+            </select>
+        </label>
+    {% endif %}
+    {% if tab == 'vehicles' %}
+        <label class="am-rep-field">
+            <span>Month</span>
+            <select name="month">
+                <option value="">The whole year</option>
+                {% for value, name in month_names %}
+                    <option value="{{ value }}"{% if value == f.month %} selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    {% endif %}
+    {% if tab in ['inventory', 'checkouts'] %}
+        <label class="am-rep-field">
+            <span>Type</span>
+            <select name="type">
+                <option value="">Every type</option>
+                {% for id, title in types %}
+                    <option value="{{ id }}"{% if id == f.type %} selected{% endif %}>{{ title }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    {% endif %}
+    {% if tab == 'inventory' %}
+        <label class="am-rep-field">
+            <span>Location</span>
+            <select name="location">
+                <option value="">Every location</option>
+                {% for loc in locations %}
+                    <option value="{{ loc }}"{% if loc == f.location %} selected{% endif %}>{{ loc }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    {% endif %}
+    {% if tab != 'computers' %}<button type="submit" class="am-rep-btn">Show</button>{% endif %}
+    <span class="am-rep-actions">
+        <a class="am-rep-btn" href="{{ csv }}"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Download CSV</a>
+    </span>
+</form>

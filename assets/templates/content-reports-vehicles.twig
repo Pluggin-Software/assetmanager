@@ -1,0 +1,84 @@
+{#
+    Reports › Vehicles (1.12.0), from Reports\Mileage. Miles come from the
+    odometer readings in the Mileage Record, taken in order of value; any
+    reading that does not fit is listed to check rather than counted.
+#}
+{% set r = report %}
+<div class="am-rep">
+    {{ head_html|raw }}
+
+    {% if not r.ready %}
+        <p class="am-rep-missing">The Vehicles report could not find {{ r.missing|join(', ') }}. It looks them up by name in the Asset Manager's config.php (reports › mileage).</p>
+    {% else %}
+        <div class="am-rep-tiles">
+            <div class="am-rep-tile"><span class="am-rep-k">Miles in {{ period }}</span><span class="am-rep-v">{{ r.totals.miles|round|number_format }}</span><span class="am-rep-s">{{ r.totals.prior_miles|round|number_format }} in {{ prior }}</span></div>
+            <div class="am-rep-tile"><span class="am-rep-k">Trips logged</span><span class="am-rep-v">{{ r.totals.entries|number_format }}</span><span class="am-rep-s">Mileage Record entries</span></div>
+            <div class="am-rep-tile"><span class="am-rep-k">Gallons</span><span class="am-rep-v">{{ r.totals.gallons|round(1)|number_format(1) }}</span><span class="am-rep-s">{{ r.totals.motor_pool }} fills at the motor pool, no cost recorded</span></div>
+            <div class="am-rep-tile{% if r.to_check %} is-warn{% endif %}"><span class="am-rep-k">Readings to check</span><span class="am-rep-v">{{ r.to_check|length }}</span><span class="am-rep-s">not counted as miles</span></div>
+        </div>
+
+        <div class="am-rep-grid">
+            <section class="am-rep-card is-full">
+                <h2>Miles by month</h2>
+                <p class="am-rep-q">FY{{ f.fy }} against FY{{ f.fy - 1 }}, every vehicle together.</p>
+                <div class="am-chart is-tall" data-kind="months" data-chart="{{ {labels: months, this: r.months.this, prior: r.months.prior, this_name: 'FY' ~ f.fy, prior_name: 'FY' ~ (f.fy - 1) ~ ' (year before)', elapsed: elapsed, unit: 'miles'}|json_encode }}"></div>
+                <details class="am-rep-table"><summary>Show as a table</summary>
+                    <table><thead><tr><th>Month</th><th class="n">FY{{ f.fy }} miles</th><th class="n">FY{{ f.fy - 1 }} miles</th><th class="n">FY{{ f.fy }} gallons</th></tr></thead>
+                        <tbody>{% for m in months %}<tr><td>{{ m }}</td><td class="n">{% if loop.index0 < elapsed %}{{ r.months.this[loop.index0]|round|number_format }}{% else %}—{% endif %}</td><td class="n">{{ r.months.prior[loop.index0]|round|number_format }}</td><td class="n">{% if loop.index0 < elapsed %}{{ r.gallons[loop.index0]|round(1) }}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table>
+                </details>
+            </section>
+
+            <section class="am-rep-card is-wide">
+                <h2>Each vehicle{% if f.month %}, {{ period }}{% endif %}</h2>
+                <p class="am-rep-q">Cost per mile only where gas costs were entered as amounts. Each vehicle's CSV is its trips for {{ period }} with the miles counted for each; its PDF is the Mileage Record report from the vehicle's own page.</p>
+                <div class="am-rep-list">
+                    <table>
+                        <thead><tr><th>Vehicle</th><th class="n">Miles</th><th class="n">{{ prior }}</th><th class="n">Trips</th><th class="n">Gallons</th><th class="n">Gas cost</th><th class="n">Per mile</th><th><span class="screen-reader">Download</span></th></tr></thead>
+                        <tbody>
+                            {% for v in r.vehicles %}
+                                <tr>
+                                    <td><a href="{{ asset }}/{{ v.id }}">{{ v.title }}</a>{% if not v.active %} <span class="am-rep-flag">Inactive</span>{% endif %}</td>
+                                    <td class="n">{{ v.miles|round|number_format }}</td>
+                                    <td class="n">{{ v.prior_miles|round|number_format }}</td>
+                                    <td class="n">{{ v.entries }}</td>
+                                    <td class="n">{{ v.gallons|round(1) }}</td>
+                                    <td class="n">{% if v.cost %}${{ v.cost|number_format(2) }}{% else %}—{% endif %}</td>
+                                    <td class="n">{% if v.cost_per_mile is not null %}${{ v.cost_per_mile|number_format(2) }}{% else %}—{% endif %}</td>
+                                    <td class="am-rep-exports">
+                                        <a href="{{ v.csv }}" aria-label="Download {{ v.title }}'s trips for {{ period }} as a CSV"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> CSV</a>
+                                        {% if v.pdf %}<a href="{{ v.pdf }}" target="_blank" rel="noopener" aria-label="Open {{ v.title }}'s Mileage Record for {{ period }} as a PDF"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> PDF</a>{% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="am-rep-card is-narrow">
+                <h2>Where they go</h2>
+                <p class="am-rep-q">The most-logged destinations, {{ period }}.</p>
+                {% if r.destinations %}
+                    <div class="am-chart" data-kind="bars" data-unit="trips" data-chart="{{ r.destinations|json_encode }}"></div>
+                    <details class="am-rep-table"><summary>Show as a table</summary>
+                        <table><thead><tr><th>Destination</th><th class="n">Trips</th></tr></thead>
+                            <tbody>{% for d in r.destinations %}<tr><td>{{ d.label }}</td><td class="n">{{ d.value }}</td></tr>{% endfor %}</tbody></table>
+                    </details>
+                {% else %}<p class="am-rep-empty">No destinations logged in {{ period }}.</p>{% endif %}
+            </section>
+
+            <section class="am-rep-card is-full">
+                <h2>Readings to check</h2>
+                <p class="am-rep-q">These were not counted as miles. Fix a typo in the vehicle's Mileage Record and it counts the next time this page is opened.</p>
+                {% if r.to_check %}
+                    <div class="am-rep-list">
+                        <table>
+                            <thead><tr><th>Logged</th><th>Vehicle</th><th class="n">Reading</th><th>Why it was not counted</th><th>Destination</th></tr></thead>
+                            <tbody>{% for e in r.to_check %}<tr><td>{{ e.date|slice(0, 10) }}</td><td>{{ e.vehicle }}</td><td class="n">{{ e.value }}</td><td>{{ e.problem }}</td><td>{{ e.destination }}</td></tr>{% endfor %}</tbody>
+                        </table>
+                    </div>
+                {% else %}<p class="am-rep-empty">Every reading in {{ period }} fits.</p>{% endif %}
+            </section>
+        </div>
+    {% endif %}
+</div>

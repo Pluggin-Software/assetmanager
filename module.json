@@ -1,0 +1,9 @@
+{
+    "name": "AssetManager",
+    "title": "Asset Manager",
+    "description": "Borrow and return shared equipment, vehicles and rooms, and keep their logs up to date.",
+    "author": "Kevin Bruce",
+    "version": "1.13.7",
+    "core": "2.99.0",
+    "requires": []
+}

@@ -1,0 +1,49 @@
+{#
+    One log's entries (1.13.2): a FRAGMENT, rendered by rout_log() for the page
+    and by ajax_log_table() for each live search, sort and page.
+
+    Autoescaped (the module's config.php). Each r.cells value is markup built
+    in AssetManager::log_entries(): an answer escaped there, an editor's HTML
+    sanitized, a tick or a dash; r.user_html is a profile link; list.* is
+    ListView's markup.
+#}
+<div class="es_list_head am-list-head am-log-head">
+    {{ list.count|raw }}
+    {% if rows %}
+        {# Export this list (1.13.3): every entry the search finds, in this order, not just this page #}
+        <span class="am-log-export">Export this list:
+            <a href="{{ export_csv }}"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> CSV</a>
+            <a href="{{ export_pdf }}" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> PDF</a>
+        </span>
+    {% endif %}
+</div>
+{% if rows %}
+    <div class="am-table-wrap">
+        <table class="am-table am-log-table">
+            <caption class="screen-reader">{{ log.title }}</caption>
+            <thead>
+                <tr>
+                    {% for fid, label in headers %}{{ list.th['f' ~ fid]|raw }}{% endfor %}
+                    {{ list.th.logged|raw }}
+                    {{ list.th.user|raw }}
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                    <tr>
+                        {% for fid, label in headers %}
+                            <td data-label="{{ label }}">{{ r.cells[fid]|raw }}</td>
+                        {% endfor %}
+                        <td data-label="Logged" class="am-log-when">{{ r.logged_label }}</td>
+                        <td data-label="Logged by">{{ r.user_html|raw }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {{ list.pager|raw }}
+{% elseif searched %}
+    <p class="am-empty">No entry matches that search.</p>
+{% else %}
+    <p class="am-empty">Nothing has been logged here yet.</p>
+{% endif %}

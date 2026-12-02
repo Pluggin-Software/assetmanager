@@ -1,0 +1,35 @@
+{#
+    Check out or return (1.11.0), the page a sticker's QR code opens. Built for
+    a phone: the item, where it stands, then one big action.
+
+    THE ADDRESS DOES NOT CHANGE: the stickers already on equipment encode
+    /m~/assetcheckout/{id}. Only how this page looks changed.
+
+    message, form and action_button are markup built by rout_assetcheckout().
+    The asset's title and image are escaped here.
+#}
+<div class="am-phone">
+    <header class="am-phone-head">
+        {% if asset.image %}<img class="am-phone-photo" src="{{ asset.image|thumb(64)|e('html_attr') }}" alt="">{% endif %}
+        <div>
+            <p class="am-phone-kicker">{{ asset_type.title|e }}</p>
+            <h1 class="am-phone-title">{{ asset.title|e }}</h1>
+        </div>
+    </header>
+    <div class="am-phone-body">
+        <div class="am-phone-message">{{ message|raw }}</div>
+        {% if form %}
+        <form method="post" id="check-outin" class="am-phone-form">
+            {{ csrf_field }}
+            <input type="hidden" name="useclass" value="estuaries_modules\AssetManager">
+            <input type="hidden" name="usemethod" value="save_checkin_out">
+            {{ form|raw }}
+        {% endif %}
+            <div class="am-phone-actions">
+                {{ action_button|raw }}
+            </div>
+        {% if form %}
+        </form>
+        {% endif %}
+    </div>
+</div>

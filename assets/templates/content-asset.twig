@@ -1,0 +1,132 @@
+{#
+    One asset (1.11.0): what it is and where it stands first, then its details
+    as sections, its purchase, its history and its logs.
+
+    Autoescaped (the module's config.php); the |e kept from when it was not.
+    These are markup and printed |raw:
+    - asset.description is the editor's HTML, through SafeHtml::rich() in PHP.
+    - each section entry's value is safe HTML built in get_log_featured().
+    - qr, active_button and each log's QRlink are buttons built in PHP.
+    Everything else is escaped here.
+#}
+<article class="am-asset">
+    <header class="am-card am-asset-head">
+        <p class="am-crumbs"><a href="{{ links.index|e('html_attr') }}">All assets</a> › <a href="{{ type_url|e('html_attr') }}">{{ type.title|e }}</a></p>
+        <div class="am-asset-top">
+            {% if asset.image %}
+                <img class="am-asset-photo" src="{{ asset.image|thumb(132)|e('html_attr') }}" alt="{{ asset.title|e('html_attr') }}">
+            {% else %}
+                <span class="am-asset-photo am-thumb-none" aria-hidden="true">{% if type.fa_icon %}<i class="{{ type.fa_icon|e('html_attr') }}"></i>{% endif %}</span>
+            {% endif %}
+            <div class="am-asset-id">
+                <h2 class="am-asset-name-h">{{ asset.title|e }}</h2>
+                <p class="am-asset-line">
+                    <span class="am-status am-status-chip-{{ status|e('html_attr') }}">{{ status_label|e }}</span>
+                    {% if with and status in ['assigned', 'out'] %}
+                        {{ status == 'assigned' ? 'to' : 'by' }} <strong>{{ with|e }}</strong>{% if since and status == 'assigned' %} since {{ since|e }}{% endif %}
+                    {% elseif with %}
+                        <span class="am-muted">· {{ with|e }}</span>
+                    {% endif %}
+                    {% if asset.asset_location and with != asset.asset_location %}<span class="am-muted">· {{ asset.asset_location|e }}</span>{% endif %}
+                </p>
+            </div>
+            <div class="am-asset-actions">
+                {% if checkout %}
+                    <a class="btn btn-primary" href="{{ checkout.url|e('html_attr') }}"><i class="fa-solid fa-right-left" aria-hidden="true"></i> {{ checkout.label|e }}</a>
+                {% endif %}
+                {% if reports_url %}
+                    <a class="btn btn-outline-secondary" href="{{ reports_url|e('html_attr') }}"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Reports</a>
+                {% endif %}
+                {% if logs|length == 1 %}
+                    {# on a phone the title is dropped (styles.css) so Reports, Log and the
+                       ⋯ share one row; the aria-label keeps the whole name #}
+                    <a class="btn btn-outline-secondary" href="{{ logs[0].logger_link|e('html_attr') }}" aria-label="Log {{ logs[0].title|lower|e('html_attr') }}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Log<span class="am-wide-only"> {{ logs[0].title|lower|e }}</span></a>
+                {% endif %}
+                {% if may_edit or qr %}
+                    <details class="am-menu">
+                        <summary class="btn btn-outline-secondary" aria-label="More for {{ asset.title|e('html_attr') }}"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></summary>
+                        <div class="am-menu-list am-menu-right">
+                            {% if may_edit %}
+                                <a href="{{ links.editasset|e('html_attr') }}/{{ asset.assets_id|e('html_attr') }}"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit</a>
+                                <a href="{{ links.duplicateasset|e('html_attr') }}/{{ asset.assets_id|e('html_attr') }}"><i class="fa-regular fa-copy" aria-hidden="true"></i> Duplicate</a>
+                            {% endif %}
+                            {% if qr %}<div class="am-menu-item-html">{{ qr|raw }}</div>{% endif %}
+                            {% if active_button %}<div class="am-menu-item-html">{{ active_button|raw }}</div>{% endif %}
+                        </div>
+                    </details>
+                {% endif %}
+            </div>
+        </div>
+        {% if asset.description %}
+            <div class="am-asset-desc">{{ asset.description|raw }}</div>
+        {% endif %}
+    </header>
+
+    <div class="am-asset-cols">
+        <div class="am-asset-col">
+            {% for s in sections %}
+                <section class="am-card">
+                    <header class="am-card-head">
+                        <h3 class="am-card-title">{{ s.title|e }}</h3>
+                        {% if may_edit %}<a class="am-card-link" href="{{ links.editasset|e('html_attr') }}/{{ asset.assets_id|e('html_attr') }}">Edit</a>{% endif %}
+                    </header>
+                    {% if s.entries %}
+                        <dl class="am-dl">
+                            {% for e in s.entries %}
+                                <dt>{{ e.form_label|e }}</dt><dd>{{ e.value|raw }}</dd>
+                            {% endfor %}
+                        </dl>
+                    {% else %}
+                        <p class="am-empty">Nothing recorded yet.</p>
+                    {% endif %}
+                </section>
+            {% endfor %}
+
+            <section class="am-card">
+                <header class="am-card-head"><h3 class="am-card-title">Purchase</h3></header>
+                <dl class="am-dl">
+                    <dt>BlueSheet</dt>
+                    <dd>{% if bluesheet %}<a href="{{ bluesheet.url|e('html_attr') }}">#{{ bluesheet.id }}{% if bluesheet.title %} {{ bluesheet.title|e }}{% endif %}</a>{% else %}<span class="am-muted">None</span>{% endif %}</dd>
+                    <dt>Account</dt><dd>{% if account %}{{ account|e }}{% else %}<span class="am-muted">None</span>{% endif %}</dd>
+                    <dt>Ordered</dt><dd>{{ ordered|e }}</dd>
+                </dl>
+            </section>
+        </div>
+
+        <div class="am-asset-col">
+            <section class="am-card">
+                <header class="am-card-head"><h3 class="am-card-title">History</h3></header>
+                {% if history %}
+                    <ul class="am-timeline">
+                        {% for h in history %}
+                            <li>
+                                <span>{{ h.what|e }}{% if h.checkout_reason and h.checkout_reason != 'Permanently assigned to user' %}<span class="am-muted"> · {{ h.checkout_reason|e }}</span>{% endif %}</span>
+                                <span class="am-when">{{ h.when|e }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="am-empty">Never checked out or assigned.</p>
+                {% endif %}
+            </section>
+
+            {% for log in logs %}
+                <section class="am-card">
+                    <header class="am-card-head">
+                        <h3 class="am-card-title">{{ log.title|e }}</h3>
+                        <a class="am-card-link" href="{{ log.logger_link|e('html_attr') }}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Log</a>
+                    </header>
+                    <p class="am-log-line">
+                        {% if log.entry_count %}
+                            {{ log.entry_count }} entr{{ log.entry_count == 1 ? 'y' : 'ies' }}{% if log.last %}, the latest {{ log.last|e }}{% endif %}.
+                            <a href="{{ log.viewlink|e('html_attr') }}">See them</a>
+                        {% else %}
+                            <span class="am-muted">No entries yet.</span>
+                        {% endif %}
+                    </p>
+                    <div class="am-log-qr">{{ log.QRlink|raw }}</div>
+                </section>
+            {% endfor %}
+        </div>
+    </div>
+</article>

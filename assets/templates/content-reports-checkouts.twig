@@ -1,0 +1,89 @@
+{#
+    Reports › Checkouts (1.12.0), from Reports\Checkouts: one fiscal year's
+    bookings against the year before. Nothing records when a thing came
+    back, so hours are the hours booked.
+#}
+{% set r = report %}
+<div class="am-rep">
+    {{ head_html|raw }}
+
+    <div class="am-rep-tiles">
+        <div class="am-rep-tile"><span class="am-rep-k">Bookings in FY{{ f.fy }}</span><span class="am-rep-v">{{ r.tiles.bookings|number_format }}</span><span class="am-rep-s">{{ r.tiles.prior_bookings|number_format }} the year before</span></div>
+        <div class="am-rep-tile"><span class="am-rep-k">Hours booked</span><span class="am-rep-v">{{ r.tiles.hours|round|number_format }}</span><span class="am-rep-s">from each booking's start to end</span></div>
+        <div class="am-rep-tile"><span class="am-rep-k">People who booked</span><span class="am-rep-v">{{ r.tiles.people }}</span><span class="am-rep-s">staff and guests</span></div>
+        <div class="am-rep-tile"><span class="am-rep-k">Project accounts charged</span><span class="am-rep-v">{{ r.tiles.accounts }}</span><span class="am-rep-s">named on a booking</span></div>
+    </div>
+
+    <div class="am-rep-grid">
+        <section class="am-rep-card is-full">
+            <h2>Bookings by month</h2>
+            <p class="am-rep-q">FY{{ f.fy }} against FY{{ f.fy - 1 }}, by the month each booking starts.</p>
+            <div class="am-chart is-tall" data-kind="months" data-chart="{{ {labels: months, this: r.months.this, prior: r.months.prior, this_name: 'FY' ~ f.fy, prior_name: 'FY' ~ (f.fy - 1) ~ ' (year before)', elapsed: elapsed, unit: 'bookings'}|json_encode }}"></div>
+            <details class="am-rep-table"><summary>Show as a table</summary>
+                <table><thead><tr><th>Month</th><th class="n">FY{{ f.fy }}</th><th class="n">FY{{ f.fy - 1 }}</th></tr></thead>
+                    <tbody>{% for m in months %}<tr><td>{{ m }}</td><td class="n">{% if loop.index0 < elapsed %}{{ r.months.this[loop.index0] }}{% else %}—{% endif %}</td><td class="n">{{ r.months.prior[loop.index0] }}</td></tr>{% endfor %}</tbody></table>
+            </details>
+        </section>
+
+        <section class="am-rep-card">
+            <h2>Busiest assets</h2>
+            <p class="am-rep-q">Hours booked, the ten most used. A loaned laptop is booked for weeks and a room for an afternoon, so compare like with like (the Type filter).</p>
+            {% if r.assets %}
+                <div class="am-chart" data-kind="bars" data-unit="hours" data-chart="{{ r.assets|json_encode }}"></div>
+                <details class="am-rep-table"><summary>Show as a table</summary>
+                    <table><thead><tr><th>Asset</th><th>Type</th><th class="n">Bookings</th><th class="n">Hours</th></tr></thead>
+                        <tbody>{% for a in r.assets %}<tr><td>{{ a.label }}</td><td>{{ a.type }}</td><td class="n">{{ a.count }}</td><td class="n">{{ a.value|round|number_format }}</td></tr>{% endfor %}</tbody></table>
+                </details>
+            {% else %}<p class="am-rep-empty">No bookings in FY{{ f.fy }}.</p>{% endif %}
+        </section>
+
+        <section class="am-rep-card">
+            <h2>By type</h2>
+            <p class="am-rep-q">Bookings of each kind of thing.</p>
+            {% if r.types %}
+                <div class="am-chart" data-kind="bars" data-unit="bookings" data-chart="{{ r.types|json_encode }}"></div>
+                <details class="am-rep-table"><summary>Show as a table</summary>
+                    <table><thead><tr><th>Type</th><th class="n">Bookings</th><th class="n">Hours</th></tr></thead>
+                        <tbody>{% for t in r.types %}<tr><td>{{ t.label }}</td><td class="n">{{ t.value }}</td><td class="n">{{ t.hours|round|number_format }}</td></tr>{% endfor %}</tbody></table>
+                </details>
+            {% else %}<p class="am-rep-empty">No bookings in FY{{ f.fy }}.</p>{% endif %}
+        </section>
+
+        <section class="am-rep-card">
+            <h2>Project accounts</h2>
+            <p class="am-rep-q">The accounts bookings were charged to.{% if r.tiles.no_account %} {{ r.tiles.no_account|number_format }} of {{ r.tiles.bookings|number_format }} named no account.{% endif %}</p>
+            {% if r.accounts %}
+                <div class="am-chart" data-kind="bars" data-unit="bookings" data-chart="{{ r.accounts|json_encode }}"></div>
+                <details class="am-rep-table"><summary>Show as a table</summary>
+                    <table><thead><tr><th>Account</th><th class="n">Bookings</th><th class="n">Hours</th></tr></thead>
+                        <tbody>{% for a in r.accounts %}<tr><td>{{ a.label }}</td><td class="n">{{ a.value }}</td><td class="n">{{ a.hours|round|number_format }}</td></tr>{% endfor %}</tbody></table>
+                </details>
+            {% else %}<p class="am-rep-empty">No booking in FY{{ f.fy }} named a project account.</p>{% endif %}
+        </section>
+
+        <section class="am-rep-card">
+            <h2>Who books most</h2>
+            <p class="am-rep-q">Bookings by person.</p>
+            {% if r.people %}
+                <div class="am-chart" data-kind="bars" data-unit="bookings" data-chart="{{ r.people|json_encode }}"></div>
+                <details class="am-rep-table"><summary>Show as a table</summary>
+                    <table><thead><tr><th>Person</th><th class="n">Bookings</th><th class="n">Hours</th></tr></thead>
+                        <tbody>{% for p in r.people %}<tr><td>{{ p.label }}</td><td class="n">{{ p.value }}</td><td class="n">{{ p.hours|round|number_format }}</td></tr>{% endfor %}</tbody></table>
+                </details>
+            {% else %}<p class="am-rep-empty">No bookings in FY{{ f.fy }}.</p>{% endif %}
+        </section>
+
+        <section class="am-rep-card is-full">
+            <h2>Assigned to someone</h2>
+            <p class="am-rep-q">Held by one person for as long as they need it, as of today: an indefinite checkout, or an owner on the asset.</p>
+            {% if assigned %}
+                <div class="am-rep-list">
+                    <table>
+                        <thead><tr><th>Held by</th><th>Asset</th><th>Type</th><th>Since</th></tr></thead>
+                        <tbody>{% for a in assigned %}<tr><td>{{ a.holder }}</td><td><a href="{{ asset }}/{{ a.assets_id }}">{{ a.title }}</a></td><td>{{ a.type }}</td><td>{{ a.since ?: '—' }}</td></tr>{% endfor %}</tbody>
+                    </table>
+                </div>
+            {% else %}<p class="am-rep-empty">Nothing is assigned to anyone.</p>{% endif %}
+        </section>
+    </div>
+</div>

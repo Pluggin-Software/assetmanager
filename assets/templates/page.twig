@@ -1,0 +1,41 @@
+{#
+    Every Asset Manager page (1.11.0): the banner, Add asset, and the tabs.
+    content is markup built by AssetManager and printed raw.
+
+    Autoescaped (the module's config.php); the |e kept from when it was not.
+#}
+<div class="am-app">
+    <header class="am-banner">
+        <div class="am-banner-top">
+            <div class="am-banner-id">
+                <h1 class="am-banner-title">Assets</h1>
+                <p class="am-banner-sub">Every computer, vehicle, room and piece of equipment: who has it, and its records</p>
+            </div>
+            {% if add %}
+                <details class="am-menu am-add">
+                    <summary class="btn btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add asset</summary>
+                    <div class="am-menu-list am-menu-right">
+                        {% for a in add %}
+                            <a href="{{ a.url|e('html_attr') }}">{{ a.title|e }}</a>
+                        {% endfor %}
+                    </div>
+                </details>
+            {% endif %}
+        </div>
+        <nav class="am-tabs" aria-label="Assets">
+            <a class="am-tab{% if tab == 'all' %} is-active" aria-current="page{% endif %}" href="{{ links.all|e('html_attr') }}">All assets <span class="am-count">{{ counts.all }}</span></a>
+            <a class="am-tab{% if tab == 'mine' %} is-active" aria-current="page{% endif %}" href="{{ links.mine|e('html_attr') }}">Mine{% if counts.mine %} <span class="am-count">{{ counts.mine }}</span>{% endif %}</a>
+            <a class="am-tab{% if tab == 'out' %} is-active" aria-current="page{% endif %}" href="{{ links.out|e('html_attr') }}">Checked out{% if counts.out %} <span class="am-count">{{ counts.out }}</span>{% endif %}</a>
+            {% if can_report %}
+                <a class="am-tab{% if tab == 'reports' %} is-active" aria-current="page{% endif %}" href="{{ links.reports }}">Reports</a>
+            {% endif %}
+            {% if can_setup %}
+                <a class="am-tab{% if tab == 'setup' %} is-active" aria-current="page{% endif %}" href="{{ links.setup|e('html_attr') }}">Setup</a>
+            {% endif %}
+            <a class="am-tab am-tab-end{% if tab == 'guide' %} is-active" aria-current="page{% endif %}" href="{{ links.guide|e('html_attr') }}"><i class="fa-regular fa-circle-question" aria-hidden="true"></i> How to use</a>
+        </nav>
+    </header>
+    <div class="am-page">
+        {{ content|raw }}
+    </div>
+</div>

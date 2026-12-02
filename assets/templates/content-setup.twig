@@ -1,0 +1,19 @@
+{#
+    The Setup tab (1.11.0): every type this person sets up. manager is a link
+    built by User::get_user_link(); everything else is escaped here.
+#}
+<section class="am-card">
+    <header class="am-card-head"><h2 class="am-card-title">Asset types</h2></header>
+    <ul class="am-setup-types">
+        {% for t in types %}
+            <li>
+                <a class="am-setup-type" href="{{ t.url|e('html_attr') }}">
+                    <span class="am-setup-icon" aria-hidden="true">{% if t.icon %}<i class="{{ t.icon|e('html_attr') }}"></i>{% endif %}</span>
+                    <span class="am-setup-name">{{ t.title|e }}</span>
+                </a>
+                <span class="am-muted">{{ t.assets }} asset{{ t.assets == 1 ? '' : 's' }} · {{ t.details }} details section{{ t.details == 1 ? '' : 's' }} · {{ t.logs }} log{{ t.logs == 1 ? '' : 's' }}</span>
+                {% if t.manager %}<span class="am-muted">Managed by {{ t.manager|raw }}</span>{% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+</section>

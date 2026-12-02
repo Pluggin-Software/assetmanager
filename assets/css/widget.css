@@ -1,0 +1,37 @@
+/*
+ * The Asset Manager dashboard widget (1.11.0). Linked from widget.twig: the
+ * dashboard loads no module's stylesheet. Colors written out, because the
+ * dashboard has none of the module's tokens.
+ */
+.am-widget { display: flex; flex-direction: column; gap: 10px; color: #12313B; }
+.am-widget .am-widget-title { margin: 0; font: 500 20px/1.2 'Roboto', sans-serif; }
+.am-widget .am-widget-title a { color: #12313B; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.am-widget .am-widget-title a:hover { color: #105460; }
+.am-widget .am-widget-title i, .am-widget .am-widget-title svg { color: #105460; }
+.am-widget-search { margin: 0; }
+.am-widget-search input { height: 36px; font-size: 13.5px; border-color: #B9CDD3; border-radius: 8px; }
+.am-widget-sub { margin: 4px 0 0; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #4A626A; }
+.am-widget-list { list-style: none; margin: 0; padding: 0; border: 1px solid #D5E3E7; border-radius: 10px; background: #FFFFFF; }
+.am-widget-list li { border-bottom: 1px solid #EAF1F3; }
+.am-widget-list li:last-child { border-bottom: 0; }
+.am-widget-list a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; color: #12313B; text-decoration: none; }
+.am-widget-list a:hover { background: #F3F7F8; }
+.am-widget-list img, .am-widget-noimg { width: 40px; height: 30px; border-radius: 5px; object-fit: cover; background: #F3F7F8; flex: 0 0 auto; }
+.am-widget-list a > span { display: flex; flex-direction: column; min-width: 0; }
+.am-widget-name { font-weight: 700; font-size: 13.5px; }
+.am-widget-type { font-size: 12px; color: #4A626A; }
+.am-widget-empty { margin: 0; padding: 12px; border: 1px dashed #B9CDD3; border-radius: 10px; color: #4A626A; font-size: 13.5px; }
+.am-widget .am-widget-all { align-self: flex-start; font-size: 13px; font-weight: 600; color: #105460; text-decoration: none; }
+.am-widget .am-widget-all:hover { text-decoration: underline; }
+
+/* Live search (1.11.2) */
+.am-widget-search { position: relative; }
+
+#am_widget_results { display: flex; flex-direction: column; gap: 10px; }
+.am-widget-list a > span:not(.am-widget-status) { flex: 1 1 auto; }
+.am-widget-name mark { background: #FFF1B8; color: inherit; padding: 0 1px; border-radius: 2px; }
+.am-widget-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am-widget-status { flex: 0 0 auto; margin-left: auto; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; background: #F3F7F8; color: #4A626A; }
+.am-widget-status-available { background: #E2F3E7; color: #1F5B33; }
+.am-widget-status-out { background: #FFF6E5; color: #5A3E00; }
+.am-widget-status-assigned { background: #E4F1F4; color: #0B3A42; }

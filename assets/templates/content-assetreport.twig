@@ -1,0 +1,27 @@
+{# individual asset type view #}
+{% if asset.title %}
+<div class="row">
+    <div class="col-12">
+        <h2>{{ asset.title }} Reports</h2>
+        <p>Choose a Log Report from below:</p>
+    </div>
+</div>
+
+<div class="row">
+        {% for log in asset.formgroups %}
+
+            <div class="accordion_section col-12" style="border-bottom: none;border-top: thin dashed #0a0b0d;">
+                <strong class="accordion_trigger"><i class="fa fa-angle-down"></i> {{ log.name }}</strong>
+
+                {% if log.submissions %}
+                    <div class="log_entries accordion_content" style="margin-top: 20px">
+                        {{ log.submissions }}
+                    </div>
+                {% else %}
+                    <p>This log has no entries.</p>
+                {% endif %}
+            </div>
+
+        {% endfor %}
+</div>
+{% endif %}

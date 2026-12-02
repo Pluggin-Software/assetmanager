@@ -1,0 +1,76 @@
+{#
+    Reports › Computers (1.12.0), from Reports\Compliance: each active
+    computer's latest checkup, and which are overdue (no checkup within the
+    configured months, or a check on it that is blank or older).
+#}
+{% set r = report %}
+<div class="am-rep">
+    {{ head_html|raw }}
+
+    {% if not r.ready %}
+        <p class="am-rep-missing">The Computers report could not find {{ r.missing|join(', ') }}. It looks them up by name in the Asset Manager's config.php (reports › compliance).</p>
+    {% else %}
+        <div class="am-rep-tiles">
+            <div class="am-rep-tile"><span class="am-rep-k">Up to date</span><span class="am-rep-v">{{ r.tiles.current }}</span><span class="am-rep-s">every check within {{ r.months }} months</span></div>
+            <div class="am-rep-tile{% if r.tiles.overdue %} is-warn{% endif %}"><span class="am-rep-k">Overdue</span><span class="am-rep-v">{{ r.tiles.overdue }}</span><span class="am-rep-s">checked before {{ r.cutoff }}, or a check missing</span></div>
+            <div class="am-rep-tile{% if r.tiles.never %} is-warn{% endif %}"><span class="am-rep-k">Never checked</span><span class="am-rep-v">{{ r.tiles.never }}</span><span class="am-rep-s">no checkup on record</span></div>
+            <div class="am-rep-tile"><span class="am-rep-k">Active computers</span><span class="am-rep-v">{{ r.tiles.total }}</span><span class="am-rep-s">in the checkup's type</span></div>
+        </div>
+
+        <div class="am-rep-grid">
+            {% for b in r.breakdowns %}
+                <section class="am-rep-card is-narrow">
+                    <h2>{{ b.label }}</h2>
+                    <p class="am-rep-q">The latest answer for each active computer.</p>
+                    <div class="am-chart" data-kind="bars" data-unit="computers" data-chart="{{ b.rows|json_encode }}"></div>
+                    <details class="am-rep-table"><summary>Show as a table</summary>
+                        <table><thead><tr><th>{{ b.label }}</th><th class="n">Computers</th></tr></thead>
+                            <tbody>{% for row in b.rows %}<tr><td>{{ row.label }}</td><td class="n">{{ row.value }}</td></tr>{% endfor %}</tbody></table>
+                    </details>
+                </section>
+            {% endfor %}
+            {% for flag in r.flags %}
+                <section class="am-rep-card is-narrow">
+                    <h2>{{ flag.label }}</h2>
+                    <p class="am-rep-q">On each computer's latest checkup.</p>
+                    <p class="am-rep-v">{{ flag.yes }} <span class="am-rep-s">of {{ flag.yes + flag.no }} checked</span></p>
+                </section>
+            {% endfor %}
+
+            <section class="am-rep-card is-full">
+                <h2>Every computer</h2>
+                <p class="am-rep-q">Overdue first. A date in amber is blank or older than {{ r.months }} months.</p>
+                {% if r.computers %}
+                    <div class="am-rep-list">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Computer</th><th>Held by</th><th>Status</th><th>Last checkup</th>
+                                    {% for c in r.checks %}<th>{{ c.label }}</th>{% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for c in r.computers %}
+                                    <tr>
+                                        <td><a href="{{ asset }}/{{ c.assets_id }}">{{ c.title }}</a></td>
+                                        <td>{{ c.holder }}</td>
+                                        <td>
+                                            {% if c.state == 'current' %}<span class="am-rep-flag is-ok">Up to date</span>
+                                            {% elseif c.state == 'overdue' %}<span class="am-rep-flag is-warn">Overdue</span>
+                                            {% else %}<span class="am-rep-flag is-warn">Never checked</span>{% endif %}
+                                        </td>
+                                        <td{% if c.checked and c.checked < r.cutoff %} class="am-rep-stale"{% endif %}>{{ c.checked ?: '—' }}</td>
+                                        {% for check in r.checks %}
+                                            {% set v = c.values[check.id] ?? null %}
+                                            <td{% if c.checked and (v is null or v < r.cutoff) %} class="am-rep-stale"{% endif %}>{{ v ?: (c.checked ? 'blank' : '—') }}</td>
+                                        {% endfor %}
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}<p class="am-rep-empty">No active computers.</p>{% endif %}
+            </section>
+        </div>
+    {% endif %}
+</div>

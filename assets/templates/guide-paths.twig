@@ -1,0 +1,23 @@
+{# Guide partial: finding your way. First in every guide.
+   Rendered by AssetManager::guide_html(): mailed in the welcome email inside
+   the theme's email shell, and shown on the How to use tab. Styling is inline
+   for the email. home is the module's page, base_url the address its screens
+   hang off; both absolute, because a relative link goes nowhere in mail. #}
+<h3 style="margin:24px 0 8px; font-size:16px;">Finding your way</h3>
+<p style="margin:0 0 12px;">
+    Asset Manager keeps track of the computers, vehicles, rooms and equipment the
+    office owns: what there is, who has it, and what has been done to it. It lives at
+    <a href="{{ home|e('html_attr') }}">{{ home|e }}</a>.
+</p>
+<p style="margin:0 0 8px;">Across the top are tabs:</p>
+<ul style="margin:0 0 12px; padding-left:20px;">
+    <li style="margin-bottom:6px;"><strong>All assets</strong> &mdash; everything you are allowed to see, of every type, in one list with one search box</li>
+    <li style="margin-bottom:6px;"><strong>Mine</strong> &mdash; what is checked out or assigned to you right now</li>
+    <li style="margin-bottom:6px;"><strong>Checked out</strong> &mdash; everything out on loan at the moment, and who has it</li>
+    <li style="margin-bottom:6px;"><strong>Setup</strong> &mdash; only if you set up asset types (see below)</li>
+    <li style="margin-bottom:6px;"><strong>How to use</strong> &mdash; this guide</li>
+</ul>
+<p style="margin:0 0 12px; color:#555;">
+    Which types of asset you see depends on your account, so your list may be shorter
+    than a colleague's.
+</p>

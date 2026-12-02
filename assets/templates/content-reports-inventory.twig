@@ -1,0 +1,80 @@
+{#
+    Reports › Inventory (1.12.0), from Reports\Inventory. Each chart is an
+    .am-chart whose data-chart holds its numbers (reports.js draws it), with
+    the same numbers in "Show as a table" beneath it.
+#}
+{% set r = report %}
+<div class="am-rep">
+    {{ head_html|raw }}
+
+    <div class="am-rep-tiles">
+        <div class="am-rep-tile"><span class="am-rep-k">Active assets</span><span class="am-rep-v">{{ r.tiles.active }}</span><span class="am-rep-s">of {{ r.tiles.total }} on record</span></div>
+        <div class="am-rep-tile"><span class="am-rep-k">Inactive</span><span class="am-rep-v">{{ r.tiles.inactive }}</span><span class="am-rep-s">switched off, kept for the record</span></div>
+        <div class="am-rep-tile"><span class="am-rep-k">Bought on a BlueSheet</span><span class="am-rep-v">{{ r.tiles.bluesheet }}</span><span class="am-rep-s">linked to the purchase sheet</span></div>
+        <div class="am-rep-tile{% if r.tiles.due %} is-warn{% endif %}"><span class="am-rep-k">Due for replacement</span><span class="am-rep-v">{{ r.tiles.due }}</span><span class="am-rep-s">{{ r.tiles.soon }} more within a year</span></div>
+    </div>
+
+    <div class="am-rep-grid">
+        <section class="am-rep-card">
+            <h2>Assets by type</h2>
+            <p class="am-rep-q">What there is, and how much of it is still in use.</p>
+            <div class="am-chart" data-kind="stacked" data-chart="{{ r.by_type|json_encode }}"></div>
+            <details class="am-rep-table"><summary>Show as a table</summary>
+                <table><thead><tr><th>Type</th><th class="n">Active</th><th class="n">Inactive</th></tr></thead>
+                    <tbody>{% for t in r.by_type %}<tr><td>{{ t.label }}</td><td class="n">{{ t.active }}</td><td class="n">{{ t.inactive }}</td></tr>{% endfor %}</tbody></table>
+            </details>
+        </section>
+
+        <section class="am-rep-card">
+            <h2>Where they are</h2>
+            <p class="am-rep-q">Active assets by location.</p>
+            <div class="am-chart" data-kind="bars" data-unit="assets" data-chart="{{ r.by_location|json_encode }}"></div>
+            <details class="am-rep-table"><summary>Show as a table</summary>
+                <table><thead><tr><th>Location</th><th class="n">Assets</th></tr></thead>
+                    <tbody>{% for l in r.by_location %}<tr><td>{{ l.label }}</td><td class="n">{{ l.value }}</td></tr>{% endfor %}</tbody></table>
+            </details>
+        </section>
+
+        <section class="am-rep-card is-full">
+            <h2>How old they are</h2>
+            <p class="am-rep-q">Active {{ r.types_named|join(', ') }} by the year they were ordered.{% if r.years %} Replacement is due {{ r.years }} years after.{% endif %}</p>
+            {% if r.by_year.values %}
+                <div class="am-chart" data-kind="columns" data-chart="{{ r.by_year|json_encode }}"></div>
+                <details class="am-rep-table"><summary>Show as a table</summary>
+                    <table><thead><tr><th>Year ordered</th><th class="n">Assets</th></tr></thead>
+                        <tbody>{% for y in r.by_year.labels %}<tr><td>{{ y }}</td><td class="n">{{ r.by_year.values[loop.index0] }}</td></tr>{% endfor %}</tbody></table>
+                </details>
+            {% else %}
+                <p class="am-rep-empty">No order dates on record for these assets.</p>
+            {% endif %}
+        </section>
+
+        <section class="am-rep-card is-full">
+            <h2>Due for replacement</h2>
+            <p class="am-rep-q">{{ r.years }} years after the order date: due once that has passed, soon within the coming year.</p>
+            {% if r.replace %}
+                <div class="am-rep-list">
+                    <table>
+                        <thead><tr><th>Asset</th><th>Type</th><th>Ordered</th><th class="n">Age</th><th>Due</th><th>Held by</th><th>Location</th><th>Bought on</th></tr></thead>
+                        <tbody>
+                            {% for a in r.replace %}
+                                <tr>
+                                    <td><a href="{{ asset }}/{{ a.assets_id }}">{{ a.title }}</a></td>
+                                    <td>{{ a.type }}</td>
+                                    <td>{{ a.ordered }}</td>
+                                    <td class="n">{{ a.age }} yrs</td>
+                                    <td><span class="am-rep-flag{% if a.state == 'due' %} is-warn{% endif %}">{% if a.state == 'due' %}Due {{ a.due }}{% else %}Soon: {{ a.due }}{% endif %}</span></td>
+                                    <td>{{ a.holder }}</td>
+                                    <td>{{ a.location }}</td>
+                                    <td>{{ a.account }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="am-rep-empty">Nothing is due for replacement in the next year.</p>
+            {% endif %}
+        </section>
+    </div>
+</div>

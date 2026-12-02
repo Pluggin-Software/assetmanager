@@ -1,0 +1,28 @@
+<div style="margin-top: 20px;">
+    {% for asset in assets %}
+    <div class="row" style="margin-top: 5px">
+        <div class="col-4">
+            <a href="{{ links.asset }}/{{ asset.assets_id }}" class="asset">
+                <h5>{{ asset.title }}</h5>
+            </a>
+        </div>
+        <div class="col">
+                <p>{{ asset.date_ordered }}</p>
+        </div>
+        <div class="col">
+                <p>{{ asset.user|raw }}</p>
+        </div>
+        <div class="col-4" style="text-align: right">
+            <span id='activatebutton{{ asset.assets_id }}'>{{ asset.is_active|raw }}</span>
+            <a href="{{ links.editasset }}/{{ asset.assets_id }}" class="btn btn-warning">
+            <i class="fa fa-pencil"></i> Edit
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% if pagination %}
+<div class="search-pagination">
+    {{ pagination|raw }}
+</div>
+{% endif %}

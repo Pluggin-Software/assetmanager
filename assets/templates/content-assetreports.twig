@@ -1,0 +1,45 @@
+{# individual asset type view #}
+{% if asset.title %}
+    <div class="row">
+        <div class="col-12">
+            <h1>{{ asset.title }} Reports</h1>
+        </div>
+    </div>
+
+    {% if logs_list %}
+        {% for log in logs_list %}
+            <form class="ajax_form" data-targetDiv="" target="_blank" action="{{ url }}?log_id={{ log.asset_field_groups_id }}" method="post">
+                {{ csrf_field }}
+                <input type="hidden" name="useclass" value="{{ useclass }}">
+                <input type="hidden" name="usemethod" value="{{ usemethod }}">
+                <input type="hidden" name="action" value="ajax">
+            <article class="row">
+                    <h4 class="col-3">{{ log.title }}<br>({{ log.entry_count }} total entries)</h4>
+                    <div class="col-5">
+                        {{ log.fromdate|raw }} {{ log.todate|raw }}
+                        {% if log.months %}
+                            {# a month, when chosen, is the window for both the PDF and the CSV (1.13.0) #}
+                            <label class="am-log-month">Or a whole month
+                                <select name="month">
+                                    <option value="">Use the dates</option>
+                                    {% for value, name in log.months %}<option value="{{ value }}">{{ name }}</option>{% endfor %}
+                                </select>
+                            </label>
+                        {% endif %}
+                    </div>
+                    <div class="col-4 am-log-actions" style="text-align: right">
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Download PDF</button>
+                        {# reports.js points this at the dates or month above as it is clicked; with no script it is the whole log #}
+                        <a class="btn btn-outline-secondary am-log-csv" href="{{ log.csv }}"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Download CSV</a>
+                    </div>
+            </article>
+            </form>
+            <hr>
+        {% endfor %}
+    {% else %}
+        <div id="log_table">
+            {{ log_table|raw }}
+        </div>
+    {% endif %}
+
+{% endif %}

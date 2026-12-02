@@ -1,0 +1,31 @@
+{# individual asset type view #}
+    <h3 style="margin-bottom: 20px">Assets currently checked out:</h3>
+
+{% if types %}
+    <div class="col-12">
+        {% for typename,type in types %}
+            <h4 style="margin-top: 20px;">{{ typename }}</h4>
+            <div class="row">
+                <div class="col"><strong>Date Checked Out</strong></div>
+                <div class="col"><strong>Image</strong></div>
+                <div class="col"><strong>Item</strong></div>
+                <div class="col"><strong>Reason For Checkout</strong></div>
+                <div class="col"><strong>Checkin Method</strong></div>
+            </div>
+            <hr>
+            {% for checkout in type %}
+                <div class="row" style="margin-top: 15px;">
+                    {% if checkout.title %}
+                        <div class="col">{{ checkout.from_date }}</div>
+                        <div class="col"><a href="{{ checkout.image }}" target="_blank" title="See full image in new window."><img src="{{ checkout.image|thumb(50) }}" alt="{{ checkout.title }}" style="max-height: 50px"></a></div>
+                        <div class="col"><a href="{{ checkout.asset_link }}">{{ checkout.title }}</a></div>
+                        <div class="col">{{ checkout.checkout_reason }}</div>
+                        <div class="col">{{ checkout.checkin_message|raw }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+{% else %}
+    <p>You currently have no assets checked out.</p>
+{% endif %}

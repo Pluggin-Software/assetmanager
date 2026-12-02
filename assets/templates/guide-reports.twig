@@ -1,0 +1,38 @@
+{# Guide partial: reporting. Goes to [Asset Manager] Reports Manager, and to
+   [Asset Manager] Admin. See AssetManager::guide_html(). #}
+<h3 style="margin:24px 0 8px; font-size:16px;">Running reports</h3>
+<p style="margin:0 0 12px;">
+    The <em>Reports</em> tab looks across every asset at once, in four views.
+    <strong>Inventory</strong> is what there is, where, how old, and which computers are
+    due for replacement (five years after they were ordered). <strong>Checkouts</strong>
+    is a fiscal year of bookings against the year before: the busiest assets, who books,
+    and the project accounts charged. <strong>Vehicles</strong> is miles, gas and
+    destinations from the Mileage Record. <strong>Computers</strong> is each computer's
+    last checkup, and which are overdue (no checkup in a year, or a check on it left
+    blank or older). Each view downloads as a spreadsheet with <em>Download CSV</em>.
+</p>
+<p style="margin:0 0 12px; color:#555;">
+    Vehicles lists any mileage reading it could not count under <em>Readings to
+    check</em>: usually a typo, or a trip's miles typed where the odometer goes. Correct
+    it in the vehicle's Mileage Record and the miles count from then on.
+</p>
+<p style="margin:0 0 12px;">
+    A report on a single asset is still made from its own page: open the asset and
+    choose <em>Reports</em> at the top of it, for a quarter's mileage for one vehicle
+    or a year of one computer's checkups.
+</p>
+<p style="margin:0 0 12px;">
+    The reports page lists each log the asset keeps. Give a log a start and an end date,
+    or choose a whole month, then <em>Download PDF</em> for a printable report or
+    <em>Download CSV</em> for a spreadsheet of the same entries. The dates start at the
+    previous month, so change them first if you want a different span. A vehicle's
+    Mileage Record CSV also shows the miles counted for each trip.
+</p>
+<p style="margin:0 0 12px;">
+    For month-end reports on the vehicles, <em>Reports › Vehicles</em> has a Month
+    choice: pick the month and each vehicle has its own CSV and PDF for it.
+</p>
+<p style="margin:0 0 12px; color:#555;">
+    A log with no entries still appears, showing none. That means nothing has been
+    recorded in it, not that the report failed.
+</p>

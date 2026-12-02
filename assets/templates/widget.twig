@@ -1,0 +1,24 @@
+{#
+    The Asset Manager dashboard widget (1.11.0; live search 1.11.2): what you
+    hold, and a live search over every asset you may see. It links its own
+    widget.css: the dashboard loads no module's stylesheet.
+
+    The box sits OUTSIDE #am_widget_results, which ajax_widget_search()
+    replaces, so typing keeps focus. Enter still submits the form to the full
+    list, which is also the way in with JavaScript off. results is the
+    fragment rendered by widget-results.twig.
+#}
+<link rel="stylesheet" href="{{ css|e('html_attr') }}">
+<section class="am-widget es_list dw-body">
+    <header class="dw-head">
+        <h2 class="dw-title"><a href="{{ links.index|e('html_attr') }}"><span class="dw-icon" aria-hidden="true"><i class="fa-solid fa-boxes-stacked"></i></span>Assets</a></h2>
+    </header>
+    <form class="am-widget-search" action="{{ links.index|e('html_attr') }}" method="get" role="search">
+        <label class="visually-hidden" for="am_widget_q">Search assets</label>
+        <input type="search" id="am_widget_q" name="q" class="form-control es_livesearch" placeholder="Find an asset, a serial, a person…" autocomplete="off"
+               data-useclass="{{ useclass|e('html_attr') }}" data-usemethod="ajax_widget_search" data-targetdiv="#am_widget_results"
+               aria-controls="am_widget_results">
+        <span class="es_list_search_working" aria-hidden="true"></span>
+    </form>
+    <div id="am_widget_results" class="es_list_body" aria-live="polite">{{ results|raw }}</div>
+</section>

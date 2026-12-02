@@ -1,0 +1,97 @@
+{#
+    A log report, drawn into a PDF by dompdf (1.11.1).
+
+    A whole document with its own <style>: dompdf reads an embedded stylesheet
+    but not the site's. DejaVu Sans is bundled with dompdf and draws ✓, which
+    Helvetica cannot. The table header repeats on every page (thead), rows are
+    never split across pages, and make_pdf() turns the page sideways for a log
+    with many columns (data-wide) and writes the page numbers.
+
+    Autoescaped (the module's config.php); the |e kept from when it was not. Every cell in rows is escaped in
+    AssetManager::log_report(); everything else here carries |e.
+#}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ asset.title|e }} — {{ log_title|e }}</title>
+<style>
+    @page { margin: 54px 48px 60px; }
+    body { font-family: 'DejaVu Sans', sans-serif; font-size: 9.5px; color: #12313B; line-height: 1.45; }
+    .brand { border-bottom: 2px solid #105460; padding-bottom: 8px; margin-bottom: 18px; }
+    .brand td { vertical-align: bottom; }
+    .org { font-size: 13px; font-weight: bold; color: #105460; }
+    .org-sub { font-size: 8.5px; color: #4A626A; margin-top: 2px; }
+    .kind { text-align: right; font-size: 8.5px; color: #4A626A; text-transform: uppercase; letter-spacing: 1px; }
+    h1 { font-size: 20px; font-weight: normal; margin: 0 0 2px; color: #12313B; }
+    .sub { font-size: 11px; color: #4A626A; margin: 0 0 16px; }
+    .facts { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    .facts td { width: 25%; padding: 8px 10px; background: #F3F7F8; border: 1px solid #FFFFFF; vertical-align: top; }
+    .facts .k { display: block; font-size: 7.5px; color: #4A626A; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 2px; }
+    .facts .v { font-size: 11px; font-weight: bold; }
+    .details { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+    .details td { padding: 4px 0; border-bottom: 1px solid #EAF1F3; vertical-align: top; }
+    .details .k { width: 32%; color: #4A626A; }
+    h2 { font-size: 12px; margin: 0 0 6px; color: #105460; }
+    table.log { width: 100%; border-collapse: collapse; }
+    table.log thead { display: table-header-group; }
+    table.log tr { page-break-inside: avoid; }
+    table.log th { text-align: left; font-size: 8px; font-weight: bold; text-transform: uppercase; letter-spacing: .6px; color: #FFFFFF; background: #105460; padding: 6px 7px; }
+    table.log td { padding: 6px 7px; border-bottom: 1px solid #D5E3E7; vertical-align: top; }
+    table.log tbody tr:nth-child(even) td { background: #F6F9FA; }
+    .yes { color: #1F5B33; font-weight: bold; }
+    .none { color: #9AAAB0; }
+    .empty { padding: 18px; text-align: center; color: #4A626A; background: #F3F7F8; }
+    .foot { position: fixed; bottom: -40px; left: 0; font-size: 7.5px; color: #4A626A; }
+</style>
+</head>
+<body data-wide="{{ wide ? 1 : 0 }}">
+    <div class="foot">{{ asset.title|e }} · {{ log_title|e }} · generated {{ generated|e }}{% if by %} by {{ by|e }}{% endif %}</div>
+
+    <table class="brand" width="100%">
+        <tr>
+            <td>
+                <div class="org">{{ site_name|e }}</div>
+            </td>
+            <td class="kind">Asset Manager · Log report</td>
+        </tr>
+    </table>
+
+    <h1>{{ asset.title|e }}</h1>
+    <p class="sub">{{ log_title|e }}{% if type %} · {{ type|e }}{% endif %}</p>
+
+    <table class="facts">
+        <tr>
+            <td><span class="k">{{ range_label ?? 'Period' }}</span><span class="v">{{ range|e }}</span></td>
+            <td><span class="k">Entries</span><span class="v">{{ rows|length }}</span></td>
+            <td><span class="k">Kept at</span><span class="v">{{ asset.asset_location ? asset.asset_location|e : '—' }}</span></td>
+            <td><span class="k">Generated</span><span class="v">{{ generated|e }}</span></td>
+        </tr>
+    </table>
+
+    {% if details %}
+        <h2>Details</h2>
+        <table class="details">
+            {% for d in details %}
+                <tr><td class="k">{{ d.label|e }}</td><td>{{ d.value|e }}</td></tr>
+            {% endfor %}
+        </table>
+    {% endif %}
+
+    <h2>{{ log_title|e }}</h2>
+    {% if rows %}
+        <table class="log">
+            <thead>
+                <tr>{% for h in headers %}<th>{{ h|e }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>{% for cell in row %}<td>{{ cell|raw }}</td>{% endfor %}</tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="empty">Nothing was logged in this period.</p>
+    {% endif %}
+</body>
+</html>

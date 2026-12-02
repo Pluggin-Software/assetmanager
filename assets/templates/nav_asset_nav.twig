@@ -1,0 +1,29 @@
+{% for asset in assets %}
+    <a href="{{ links.asset }}/{{ asset.assets_id }}" class="asset{% if links.asset==asset.url  %} selected{% endif %}">
+        {{ asset.title }}
+    </a>
+    {% if thisasset.assets_id==asset.assets_id  %}
+
+        {% if thisasset.can_checkout %}
+            <a href="{{ thisasset.checkout_link }}" class="asset child{% if links.assetcheckout==asset.url  %} selected{% endif %}">
+                Checkout <i class="fa fa-external-link-alt"></i>
+            </a>
+        {% endif %}
+
+        <a href="{{ links.assetlogs }}/{{ asset.assets_id }}" class="asset child{% if links.assetlogs==asset.url  %} selected{% endif %}">
+            Logs
+        </a>
+
+        {% if roles.is_reporter %}
+            <a href="{{ links.assetreports }}/{{ asset.assets_id }}" class="asset child reports{% if links.assetreports==asset.url  %} selected{% endif %}">
+                Reports
+            </a>
+        {% endif %}
+
+    {% endif %}
+{% endfor %}
+{% if pagination %}
+    <div class="search-pagination">
+        {{ pagination|raw }}
+    </div>
+{% endif %}

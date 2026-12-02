@@ -1,0 +1,27 @@
+{#
+    Create a field (1.11.0): stacked on the section modal, in the site's
+    standard modal. Its reply goes to #am-field-created in the section modal
+    beneath, which closes this level and runs am_after_field_created() there.
+#}
+<form method="post" action="" id="field_creation_form" data-targetdiv="#am-field-created" class="es_ajax_submit am-builder">
+    {{ csrf_field }}
+    <input type="hidden" name="action" value="ajax">
+    <input type="hidden" name="useclass" value="estuaries_modules\AssetManager">
+    <input type="hidden" name="usemethod" value="ajax_field_form_save">
+    <input type="hidden" name="asset_types_id" value="{{ asset_types_id }}">
+    <input type="hidden" name="_fieldinput_" value="{{ _fieldinput_ }}">
+    <input type="hidden" name="form_type" value="{{ form_type }}">
+
+    <h3 class="am-builder-sub">{{ title }}</h3>
+    {% if description %}<p class="am-builder-note">{{ description }}</p>{% endif %}
+    <div class="am-builder-field">{{ form_label|raw }}</div>
+    <div class="am-builder-field">{{ form_required|raw }}</div>
+    <div class="am-builder-field">{{ is_loggable|raw }}</div>
+    {% if form_options %}
+        <div class="am-builder-field">{{ form_options|raw }}</div>
+    {% endif %}
+    <footer class="am-builder-foot">
+        <button class="btn btn-primary" type="submit">Create field</button>
+        <button class="btn btn-outline-secondary" type="button" data-dismiss="modal">Cancel</button>
+    </footer>
+</form>

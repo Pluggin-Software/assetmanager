@@ -1,0 +1,24 @@
+<h3>Items Available for Checkout<br>(Newest to Oldest)</h3>
+{% if not noresults %}
+    {% if dropdown %}
+        {{ dropdown|raw }}
+    {% endif %}
+    {% for type,item_array in assets %}
+        <div id="{{ type }}" class="drop_divs_target">
+            {% if not no_title %}
+                <h4>{{ type }}</h4>
+            {% endif %}
+            {% for item in item_array %}
+                <div class="row">
+                    <div class="col-sm-2"><img src="{{ item.image|thumb(190) }}"></div>
+                    <div class="col"><a href="{{ links.asset }}/{{ item.assets_id }}">{{ item.title }}</a></div>
+                    <div class="col"><a href="{{ links.asset }}/{{ item.assets_id }}#checkout" class="btn btn-primary">Checkout</a></div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endfor %}
+{% else %}
+    <h4>
+        There are no assets available for checkout.
+    </h4>
+{% endif %}

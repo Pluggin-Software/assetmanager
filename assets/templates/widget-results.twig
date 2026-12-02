@@ -1,0 +1,43 @@
+{#
+    The widget's fragment (1.11.2), rendered on load and by every live search.
+    With nothing typed it lists what is with you; with a search, the first
+    matches and a link to the full list. title_html is escaped (and the
+    search's words marked) in PHP; the rest here.
+#}
+{% if searching %}
+    {% if rows %}
+        <p class="am-widget-sub">{{ total }} match{{ total == 1 ? '' : 'es' }}</p>
+        <ul class="am-widget-list">
+            {% for r in rows %}
+                <li>
+                    <a href="{{ r.url|e('html_attr') }}">
+                        {% if r.image %}<img src="{{ r.image|thumb(40)|e('html_attr') }}" alt="" loading="lazy">{% else %}<span class="am-widget-noimg" aria-hidden="true"></span>{% endif %}
+                        <span>
+                            <span class="am-widget-name">{{ r.title_html|raw }}</span>
+                            <span class="am-widget-type">{{ r.type_title|e }}{% if r.with %} · {{ r.with|e }}{% endif %}</span>
+                        </span>
+                        <span class="am-widget-status am-widget-status-{{ r.status|e('html_attr') }}">{{ r.status_label|e }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+        <a class="am-widget-all" href="{{ all_url|e('html_attr') }}">{{ total > rows|length ? 'See all ' ~ total : 'Open in the list' }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    {% else %}
+        <p class="am-widget-empty">Nothing matches “{{ q|e }}”.</p>
+    {% endif %}
+{% elseif rows %}
+    <p class="am-widget-sub">With you</p>
+    <ul class="am-widget-list">
+        {% for r in rows %}
+            <li>
+                <a href="{{ r.url|e('html_attr') }}">
+                    {% if r.image %}<img src="{{ r.image|thumb(40)|e('html_attr') }}" alt="" loading="lazy">{% else %}<span class="am-widget-noimg" aria-hidden="true"></span>{% endif %}
+                    <span><span class="am-widget-name">{{ r.title_html|raw }}</span><span class="am-widget-type">{{ r.type_title|e }}{% if r.status == 'out' %} · checked out{% endif %}</span></span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+    <a class="am-widget-all" href="{{ mine|e('html_attr') }}">Everything with you <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+{% else %}
+    <p class="am-widget-empty">Nothing is checked out or assigned to you.</p>
+{% endif %}

@@ -1,0 +1,36 @@
+{#
+    One type's setup (1.11.0): its sections and their fields, edited in place.
+    sections_html is content-setup-sections.twig, re-rendered by every move,
+    removal, addition and pin. The form builder modal (ajax_field_groups_form)
+    still adds and renames sections and creates fields.
+
+    Autoescaped (the module's config.php); the |e kept from when it was not. manager is a link built in PHP.
+#}
+<section class="am-card am-setup-head">
+    <p class="am-crumbs"><a href="{{ links.setup|default(links.index)|e('html_attr') }}">Setup</a> › {{ type.title|e }}</p>
+    <div class="am-setup-top">
+        <div>
+            <h2 class="am-type-title">{{ type.title|e }}</h2>
+            <p class="am-type-desc">
+                <a href="{{ list_url|e('html_attr') }}">{{ assets }} asset{{ assets == 1 ? '' : 's' }}</a>
+                {% if manager %} · managed by {{ manager|raw }}{% endif %}
+            </p>
+        </div>
+        <div class="am-type-actions">
+            <a class="btn btn-outline-secondary btn-sm" href="{{ links.edittype|e('html_attr') }}/{{ type_id|e('html_attr') }}"><i class="fa-solid fa-gear" aria-hidden="true"></i> Type settings</a>
+        </div>
+    </div>
+    <p class="am-setup-explain">
+        A <strong>details</strong> section is recorded once about each asset and kept current: a serial number, a make and model.
+        A <strong>log</strong> is recorded again and again: a trip's mileage, a checkup. Pin up to three details as
+        <strong>key details</strong> to show them in the asset list.
+    </p>
+</section>
+
+<div id="am-setup-sections">
+    {{ sections_html|raw }}
+</div>
+
+<div class="am-setup-add">
+    <button type="button" class="btn btn-outline-secondary es_ajax_modal" data-action="ajax" data-useclass="{{ useclass|e('html_attr') }}" data-usemethod="ajax_field_groups_form" data-asset_types_id="{{ type_id|e('html_attr') }}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add a details section or a log</button>
+</div>
