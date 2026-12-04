@@ -17,13 +17,12 @@ use Tests\Support\SwitchesModules;
  * works with CheckoutLockers off or absent, which is every site today, and the
  * module itself is about to leave the release (CheckoutLockers is removed).
  *
- * "Absent" has no folder to remove yet — CheckoutLockers stays in the tree
- * until Task A16 deletes it — so it is proven the way Task A16 depends on:
- * lockers_available() asks class_exists() first, and && short-circuits on a
- * false left side without ever reaching is_enabled(). That is exactly what
- * happens once the class cannot be found at all, so the off/on tests below
- * (both against the class as it exists today) plus the ordering test cover
- * all three states: present+off, present+on, and absent.
+ * CheckoutLockers left the release on 2026-12-04 (a smart locker, if one
+ * comes, will be built new and plug into this same seam), so "absent" is
+ * the state every site is in: lockers_available() asks class_exists() first,
+ * and && short-circuits on a false left side without ever reaching
+ * is_enabled(). The tests below cover off, absent even when a stale
+ * core_modules row says on, and that ordering.
  */
 final class LockersOptionalTest extends TestCase
 {
@@ -49,11 +48,13 @@ final class LockersOptionalTest extends TestCase
         self::assertFalse(AssetManager::lockers_available(self::core()));
     }
 
-    public function testLockersAreOnWhileCheckoutLockersIsPresentAndOn(): void
+    public function testLockersAreOffWhileNoLockerModuleIsPresentEvenIfARowSaysOn(): void
     {
+        self::assertFalse(class_exists('estuaries_modules\\CheckoutLockers\\CheckoutLockers'), 'no locker module ships');
+
         $this->switchModules(['AssetManager' => true, 'CheckoutLockers' => true]);
 
-        self::assertTrue(AssetManager::lockers_available(self::core()));
+        self::assertFalse(AssetManager::lockers_available(self::core()));
     }
 
     public function testLockersAvailableChecksTheClassExistsBeforeAskingIfItIsEnabled(): void
